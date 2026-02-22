@@ -1,0 +1,1107 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050505">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>HabitTracker</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050505;
+      --panel: #111111;
+      --line: #2a2a2a;
+      --text: #f3f3f3;
+      --muted: #a6a6a6;
+      --accent: #ffffff;
+      --danger: #ff6f6f;
+      --cell-size: 52px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #171717 0%, #050505 42%);
+      color: var(--text);
+      font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.3rem, 8vw, 5.5rem);
+      letter-spacing: 0.03em;
+      font-weight: 700;
+      text-shadow: 0 0 26px rgba(255, 255, 255, 0.16);
+    }
+
+    .hero a {
+      display: inline-block;
+      margin-top: 16px;
+      color: var(--muted);
+      text-decoration: none;
+      border: 1px solid var(--line);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+    }
+
+    .hero a:hover {
+      color: var(--accent);
+      border-color: #575757;
+      transform: translateY(-1px);
+    }
+
+    .tracker {
+      max-width: 1100px;
+      margin: 0 auto 56px;
+      padding: 28px 16px;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, #111111, #0b0b0b);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+      border: 1px solid #3a3a3a;
+      background: #0a0a0a;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    input[type="text"]:focus {
+      border-color: #666666;
+    }
+
+    button {
+      border: 1px solid #4a4a4a;
+      background: #1a1a1a;
+      color: var(--accent);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    button:hover {
+      border-color: #8a8a8a;
+      transform: translateY(-1px);
+    }
+
+    .secondary-btn {
+      background: #121212;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #0a0a0a;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      text-align: center;
+      padding: 10px;
+    }
+
+    th {
+      font-size: 0.86rem;
+      color: #e4e4e4;
+      background: #131313;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: left;
+      min-width: 220px;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: #101010;
+    }
+
+    .habit-cell {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+      color: #f1f1f1;
+    }
+
+    .delete-btn {
+      background: #1a1a1a;
+      border-color: #5a3a3a;
+      color: var(--danger);
+      padding: 5px 9px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .delete-btn:hover {
+      border-color: #a04a4a;
+    }
+
+    .tick {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid #515151;
+      background: #0d0d0d;
+      color: transparent;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-grid;
+      place-items: center;
+      margin: 0 auto;
+    }
+
+    .tick.is-checked {
+      color: #000;
+      background: #fff;
+      border-color: #fff;
+    }
+
+    .tick:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      border-color: #2e2e2e;
+      background: #090909;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .note {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .charts {
+      margin-top: 18px;
+      display: grid;
+      gap: 14px;
+      grid-template-columns: 1fr;
+    }
+
+    .calendar-section {
+      margin-top: 14px;
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .calendar-section.is-hidden {
+      display: none;
+    }
+
+    .widget-panel {
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #0b0b0b;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .widget-panel.is-hidden {
+      display: none;
+    }
+
+    .widget-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .widget-help {
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.4;
+    }
+
+    .chart-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #0b0b0b;
+      padding: 12px;
+    }
+
+    .chart-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #ededed;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chart-subtitle {
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .chart-canvas {
+      width: 100%;
+      height: clamp(190px, 35vw, 230px);
+      display: block;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #121212, #0a0a0a);
+      border: 1px solid #1f1f1f;
+    }
+
+    @media (max-width: 980px) {
+      .hero {
+        min-height: 60vh;
+      }
+
+      .tracker {
+        padding: 18px 12px;
+      }
+
+      th:first-child,
+      td:first-child {
+        min-width: 200px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .hero {
+        min-height: 48vh;
+        padding: 16px;
+      }
+
+      .hero h1 {
+        font-size: clamp(2rem, 9vw, 3.1rem);
+      }
+
+      .panel {
+        padding: 12px;
+      }
+
+      .controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      input[type="text"] {
+        grid-column: 1 / -1;
+        min-width: 0;
+      }
+
+      button {
+        width: 100%;
+      }
+
+      .calendar-section {
+        grid-template-columns: 1fr;
+      }
+
+      th:first-child,
+      td:first-child {
+        min-width: 180px;
+        position: static;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      .chart-title {
+        font-size: 0.9rem;
+      }
+
+      .chart-subtitle {
+        font-size: 0.75rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <div>
+      <h1>HabitTracker</h1>
+      <a href="#tracker">Scroll to habits grid</a>
+    </div>
+  </section>
+
+  <main id="tracker" class="tracker">
+    <section class="panel">
+      <div class="controls">
+        <input id="habitInput" type="text" maxlength="60" placeholder="Add a habit (example: Gym)">
+        <button id="addHabitBtn" type="button">Add Habit</button>
+        <button id="calenderBtn" type="button" aria-expanded="false">Calender</button>
+        <button id="widgetBtn" class="secondary-btn" type="button" aria-expanded="false">Widget</button>
+        <button id="clearDataBtn" class="secondary-btn" type="button">Delete All Data</button>
+        <button id="installBtn" class="secondary-btn is-hidden" type="button">Install App</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr id="tableHeadRow"></tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <p class="note">Data is stored only on this device/browser. Only today's column can be marked. Use "Delete All Data" to wipe all consistency data. To install as an app, open using localhost/https.</p>
+
+      <section id="widgetPanel" class="widget-panel is-hidden">
+        <h3 class="chart-title">
+          <span>Add Widget</span>
+          <span class="chart-subtitle">Mobile + Laptop</span>
+        </h3>
+        <div class="widget-actions">
+          <button id="mobileWidgetBtn" class="secondary-btn" type="button">Mobile Widget Guide</button>
+          <button id="laptopWidgetBtn" class="secondary-btn" type="button">Open Laptop Widget</button>
+        </div>
+        <p class="widget-help">Mobile: install app first, then add a home-screen widget (if your OS supports PWA widgets). Laptop: open mini widget and keep it pinned.</p>
+      </section>
+
+      <section id="calendarSection" class="calendar-section is-hidden">
+        <div class="chart-card">
+          <h3 class="chart-title">
+            <span>Monthly Consistency</span>
+            <span class="chart-subtitle" id="calendarMonthlySummary"></span>
+          </h3>
+          <canvas id="calendarMonthlyChart" class="chart-canvas"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <h3 class="chart-title">
+            <span>Yearly Consistency</span>
+            <span class="chart-subtitle" id="calendarYearlySummary"></span>
+          </h3>
+          <canvas id="calendarYearlyChart" class="chart-canvas"></canvas>
+        </div>
+      </section>
+
+      <section class="charts">
+        <div class="chart-card">
+          <h3 class="chart-title">
+            <span>Monthly Trend (Stock Style)</span>
+            <span class="chart-subtitle" id="monthlySummary"></span>
+          </h3>
+          <canvas id="monthlyChart" class="chart-canvas"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <h3 class="chart-title">
+            <span>Yearly Trend (Stock Style)</span>
+            <span class="chart-subtitle" id="yearlySummary"></span>
+          </h3>
+          <canvas id="yearlyChart" class="chart-canvas"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <h3 class="chart-title">
+            <span>Consistency Breakdown</span>
+            <span class="chart-subtitle" id="consistencySummary"></span>
+          </h3>
+          <canvas id="consistencyChart" class="chart-canvas"></canvas>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'habit_tracker_v1';
+    const APP_INSTALLED_KEY = 'habit_tracker_app_installed';
+    const DAYS_TO_SHOW = 7;
+
+    const habitInput = document.getElementById('habitInput');
+    const addHabitBtn = document.getElementById('addHabitBtn');
+    const calenderBtn = document.getElementById('calenderBtn');
+    const widgetBtn = document.getElementById('widgetBtn');
+    const mobileWidgetBtn = document.getElementById('mobileWidgetBtn');
+    const laptopWidgetBtn = document.getElementById('laptopWidgetBtn');
+    const widgetPanel = document.getElementById('widgetPanel');
+    const clearDataBtn = document.getElementById('clearDataBtn');
+    const installBtn = document.getElementById('installBtn');
+    const calendarSection = document.getElementById('calendarSection');
+    const tableHeadRow = document.getElementById('tableHeadRow');
+    const tableBody = document.getElementById('tableBody');
+    const monthlyChart = document.getElementById('monthlyChart');
+    const yearlyChart = document.getElementById('yearlyChart');
+    const consistencyChart = document.getElementById('consistencyChart');
+    const calendarMonthlyChart = document.getElementById('calendarMonthlyChart');
+    const calendarYearlyChart = document.getElementById('calendarYearlyChart');
+    const monthlySummary = document.getElementById('monthlySummary');
+    const yearlySummary = document.getElementById('yearlySummary');
+    const consistencySummary = document.getElementById('consistencySummary');
+    const calendarMonthlySummary = document.getElementById('calendarMonthlySummary');
+    const calendarYearlySummary = document.getElementById('calendarYearlySummary');
+
+    let state = loadState();
+    const dates = getDateRange(DAYS_TO_SHOW);
+    const TODAY_ISO = toLocalIso(new Date());
+    let deferredPrompt = null;
+
+    render();
+    initAppShell();
+
+    addHabitBtn.addEventListener('click', addHabit);
+    calenderBtn.addEventListener('click', toggleCalenderView);
+    widgetBtn.addEventListener('click', toggleWidgetPanel);
+    mobileWidgetBtn.addEventListener('click', showMobileWidgetGuide);
+    laptopWidgetBtn.addEventListener('click', openLaptopWidget);
+    clearDataBtn.addEventListener('click', clearAllData);
+    installBtn.addEventListener('click', installApp);
+    habitInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') addHabit();
+    });
+    window.addEventListener('resize', debounce(renderCharts, 150));
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { habits: [] };
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.habits)) return { habits: [] };
+        return parsed;
+      } catch {
+        return { habits: [] };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    async function clearAllData() {
+      const ok = window.confirm('Delete all habits and consistency data from this device?');
+      if (!ok) return;
+
+      state = { habits: [] };
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(APP_INSTALLED_KEY);
+
+      if ('caches' in window) {
+        try {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((key) => caches.delete(key)));
+        } catch {}
+      }
+
+      render();
+    }
+
+    function initAppShell() {
+      const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.navigator.standalone === true;
+      const installedFlag = localStorage.getItem(APP_INSTALLED_KEY) === '1';
+
+      if (isStandalone || installedFlag) {
+        installBtn.classList.add('is-hidden');
+      }
+
+      if ('serviceWorker' in navigator && window.isSecureContext) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      window.addEventListener('beforeinstallprompt', (event) => {
+        if (isStandalone || localStorage.getItem(APP_INSTALLED_KEY) === '1') {
+          event.preventDefault();
+          installBtn.classList.add('is-hidden');
+          return;
+        }
+        event.preventDefault();
+        deferredPrompt = event;
+        installBtn.classList.remove('is-hidden');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        localStorage.setItem(APP_INSTALLED_KEY, '1');
+        deferredPrompt = null;
+        installBtn.classList.add('is-hidden');
+      });
+    }
+
+    async function installApp() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      try {
+        const choice = await deferredPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          localStorage.setItem(APP_INSTALLED_KEY, '1');
+        }
+      } finally {
+        deferredPrompt = null;
+        installBtn.classList.add('is-hidden');
+      }
+    }
+
+    function getDateRange(days) {
+      const result = [];
+      const now = new Date();
+      for (let i = 0; i < days; i += 1) {
+        const date = new Date(now);
+        date.setDate(now.getDate() + i);
+        const iso = date.toISOString().slice(0, 10);
+        const label = date.toLocaleDateString(undefined, {
+          month: 'short',
+          day: 'numeric'
+        });
+        result.push({ iso, label });
+      }
+      return result;
+    }
+
+    function addHabit() {
+      const name = habitInput.value.trim();
+      if (!name) return;
+
+      state.habits.push({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        name,
+        checks: {}
+      });
+
+      habitInput.value = '';
+      saveState();
+      render();
+    }
+
+    function deleteHabit(habitId) {
+      state.habits = state.habits.filter((habit) => habit.id !== habitId);
+      saveState();
+      render();
+    }
+
+    function toggleCheck(habitId, dateIso) {
+      if (dateIso !== TODAY_ISO) return;
+      const habit = state.habits.find((item) => item.id === habitId);
+      if (!habit) return;
+
+      if (habit.checks[dateIso]) {
+        delete habit.checks[dateIso];
+      } else {
+        habit.checks[dateIso] = true;
+      }
+
+      saveState();
+      render();
+    }
+
+    function toggleCalenderView() {
+      calendarSection.classList.toggle('is-hidden');
+      const isOpen = !calendarSection.classList.contains('is-hidden');
+      calenderBtn.setAttribute('aria-expanded', String(isOpen));
+      calenderBtn.textContent = isOpen ? 'Close Calender' : 'Calender';
+      renderCharts();
+    }
+
+    function toggleWidgetPanel() {
+      widgetPanel.classList.toggle('is-hidden');
+      const isOpen = !widgetPanel.classList.contains('is-hidden');
+      widgetBtn.setAttribute('aria-expanded', String(isOpen));
+      widgetBtn.textContent = isOpen ? 'Close Widget' : 'Widget';
+    }
+
+    function showMobileWidgetGuide() {
+      alert(
+        'Mobile widget steps:\n' +
+        '1) Open this app on localhost/https.\n' +
+        '2) Tap Install App (or browser menu > Add to Home Screen).\n' +
+        '3) Long-press the app icon and choose Widgets (if available).\n' +
+        '4) Add the HabitTracker widget to your home screen.'
+      );
+    }
+
+    function openLaptopWidget() {
+      const consistency = buildConsistencyBreakdown();
+      const now = new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      const html = `
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Habit Widget</title>
+  <style>
+    body{margin:0;padding:14px;font-family:Poppins,Segoe UI,sans-serif;background:#0b0b0b;color:#f2f2f2}
+    .card{border:1px solid #2a2a2a;border-radius:12px;padding:14px;background:linear-gradient(180deg,#141414,#0d0d0d)}
+    .title{font-size:14px;color:#b8b8b8}
+    .pct{font-size:34px;font-weight:700;margin:8px 0 4px}
+    .meta{font-size:13px;color:#9d9d9d}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="title">HabitTracker Widget</div>
+    <div class="pct">${toPercent(consistency.percent)}</div>
+    <div class="meta">Completed ${consistency.completed}/${consistency.total}</div>
+    <div class="meta">${now}</div>
+  </div>
+</body>
+</html>`;
+      const widgetWindow = window.open('', 'habit_widget_window', 'width=340,height=260');
+      if (!widgetWindow) return;
+      widgetWindow.document.open();
+      widgetWindow.document.write(html);
+      widgetWindow.document.close();
+    }
+
+    function render() {
+      tableHeadRow.innerHTML = '';
+      tableBody.innerHTML = '';
+
+      const habitHeader = document.createElement('th');
+      habitHeader.textContent = 'Habits / Dates';
+      tableHeadRow.appendChild(habitHeader);
+
+      dates.forEach((date) => {
+        const th = document.createElement('th');
+        th.textContent = date.label;
+        tableHeadRow.appendChild(th);
+      });
+
+      if (state.habits.length === 0) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.className = 'empty';
+        cell.colSpan = dates.length + 1;
+        cell.textContent = 'No habits yet. Add one above.';
+        row.appendChild(cell);
+        tableBody.appendChild(row);
+        renderCharts();
+        return;
+      }
+
+      state.habits.forEach((habit) => {
+        const row = document.createElement('tr');
+
+        const nameCell = document.createElement('td');
+        const nameWrap = document.createElement('div');
+        nameWrap.className = 'habit-cell';
+
+        const nameText = document.createElement('span');
+        nameText.textContent = habit.name;
+
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'delete-btn';
+        deleteButton.textContent = 'Delete';
+        deleteButton.addEventListener('click', () => deleteHabit(habit.id));
+
+        nameWrap.appendChild(nameText);
+        nameWrap.appendChild(deleteButton);
+        nameCell.appendChild(nameWrap);
+        row.appendChild(nameCell);
+
+        dates.forEach((date) => {
+          const cell = document.createElement('td');
+          const tickButton = document.createElement('button');
+          tickButton.type = 'button';
+          tickButton.className = 'tick';
+          const isToday = date.iso === TODAY_ISO;
+          const checked = Boolean(habit.checks[date.iso]);
+
+          if (checked) {
+            tickButton.classList.add('is-checked');
+            tickButton.textContent = '✓';
+            tickButton.setAttribute('aria-label', isToday ? 'Marked complete for today' : 'Locked: only today can be marked');
+          } else {
+            tickButton.textContent = '✓';
+            tickButton.setAttribute('aria-label', isToday ? 'Mark complete for today' : 'Locked: only today can be marked');
+          }
+
+          if (!isToday) {
+            tickButton.disabled = true;
+          }
+
+          tickButton.addEventListener('click', () => toggleCheck(habit.id, date.iso));
+          cell.appendChild(tickButton);
+          row.appendChild(cell);
+        });
+
+        tableBody.appendChild(row);
+      });
+
+      renderCharts();
+    }
+
+    function renderCharts() {
+      const monthlyData = buildMonthlySeries();
+      const yearlyData = buildYearlySeries();
+      const consistencyData = buildConsistencyBreakdown();
+      const calendarMonthlyData = buildMonthlyConsistencyBreakdown();
+      const calendarYearlyData = buildYearlyConsistencyBreakdown();
+
+      drawLineChart(monthlyChart, monthlyData.labels, monthlyData.values);
+      drawLineChart(yearlyChart, yearlyData.labels, yearlyData.values);
+      drawPieChart(consistencyChart, consistencyData.completed, consistencyData.missed);
+      drawPieChart(calendarMonthlyChart, calendarMonthlyData.completed, calendarMonthlyData.missed);
+      drawPieChart(calendarYearlyChart, calendarYearlyData.completed, calendarYearlyData.missed);
+
+      monthlySummary.textContent = `Avg: ${toPercent(monthlyData.average)} | Best: ${toPercent(monthlyData.max)}`;
+      yearlySummary.textContent = `Avg: ${toPercent(yearlyData.average)} | Best: ${toPercent(yearlyData.max)}`;
+      consistencySummary.textContent = `${toPercent(consistencyData.percent)} complete (${consistencyData.completed}/${consistencyData.total})`;
+      calendarMonthlySummary.textContent = `${toPercent(calendarMonthlyData.percent)} complete (${calendarMonthlyData.completed}/${calendarMonthlyData.total})`;
+      calendarYearlySummary.textContent = `${toPercent(calendarYearlyData.percent)} complete (${calendarYearlyData.completed}/${calendarYearlyData.total})`;
+    }
+
+    function buildMonthlySeries() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const dayCount = new Date(year, month + 1, 0).getDate();
+      const labels = [];
+      const values = [];
+
+      for (let day = 1; day <= dayCount; day += 1) {
+        const iso = toLocalIso(new Date(year, month, day));
+        const completed = countCheckedForDate(iso);
+        const value = state.habits.length === 0 ? 0 : (completed / state.habits.length) * 100;
+        labels.push(String(day));
+        values.push(value);
+      }
+
+      return withStats(labels, values);
+    }
+
+    function buildYearlySeries() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const labels = [];
+      const values = [];
+
+      for (let month = 0; month < 12; month += 1) {
+        const monthName = new Date(year, month, 1).toLocaleDateString(undefined, { month: 'short' });
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        let checksInMonth = 0;
+
+        for (let day = 1; day <= daysInMonth; day += 1) {
+          const iso = toLocalIso(new Date(year, month, day));
+          checksInMonth += countCheckedForDate(iso);
+        }
+
+        const denom = daysInMonth * Math.max(state.habits.length, 1);
+        const value = state.habits.length === 0 ? 0 : (checksInMonth / denom) * 100;
+        labels.push(monthName);
+        values.push(value);
+      }
+
+      return withStats(labels, values);
+    }
+
+    function buildConsistencyBreakdown() {
+      const total = state.habits.length * dates.length;
+      let completed = 0;
+
+      for (const habit of state.habits) {
+        for (const date of dates) {
+          if (habit.checks && habit.checks[date.iso]) completed += 1;
+        }
+      }
+
+      const missed = Math.max(0, total - completed);
+      const percent = total === 0 ? 0 : (completed / total) * 100;
+      return { completed, missed, total, percent };
+    }
+
+    function buildMonthlyConsistencyBreakdown() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const dayCount = new Date(year, month + 1, 0).getDate();
+      let completed = 0;
+
+      for (const habit of state.habits) {
+        for (let day = 1; day <= dayCount; day += 1) {
+          const iso = toLocalIso(new Date(year, month, day));
+          if (habit.checks && habit.checks[iso]) completed += 1;
+        }
+      }
+
+      const total = state.habits.length * dayCount;
+      const missed = Math.max(0, total - completed);
+      const percent = total === 0 ? 0 : (completed / total) * 100;
+      return { completed, missed, total, percent };
+    }
+
+    function buildYearlyConsistencyBreakdown() {
+      const now = new Date();
+      const year = now.getFullYear();
+      let completed = 0;
+      let totalDays = 0;
+
+      for (let month = 0; month < 12; month += 1) {
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        totalDays += daysInMonth;
+        for (const habit of state.habits) {
+          for (let day = 1; day <= daysInMonth; day += 1) {
+            const iso = toLocalIso(new Date(year, month, day));
+            if (habit.checks && habit.checks[iso]) completed += 1;
+          }
+        }
+      }
+
+      const total = state.habits.length * totalDays;
+      const missed = Math.max(0, total - completed);
+      const percent = total === 0 ? 0 : (completed / total) * 100;
+      return { completed, missed, total, percent };
+    }
+
+    function withStats(labels, values) {
+      const max = values.length ? Math.max(...values) : 0;
+      const avg = values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0;
+      return { labels, values, max, average: avg };
+    }
+
+    function countCheckedForDate(iso) {
+      let count = 0;
+      for (const habit of state.habits) {
+        if (habit.checks && habit.checks[iso]) count += 1;
+      }
+      return count;
+    }
+
+    function toLocalIso(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function toPercent(value) {
+      return `${Math.round(value)}%`;
+    }
+
+    function drawLineChart(canvas, labels, values) {
+      const dpr = window.devicePixelRatio || 1;
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      const pad = { top: 20, right: 10, bottom: 32, left: 34 };
+      const chartW = width - pad.left - pad.right;
+      const chartH = height - pad.top - pad.bottom;
+      if (chartW <= 0 || chartH <= 0 || values.length === 0) return;
+
+      ctx.strokeStyle = '#242424';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i += 1) {
+        const y = pad.top + (chartH / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + chartW, y);
+        ctx.stroke();
+
+        const valueLabel = String(100 - i * 25);
+        ctx.fillStyle = '#8f8f8f';
+        ctx.font = '11px Poppins, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(valueLabel, pad.left - 5, y + 4);
+      }
+
+      const xStep = values.length > 1 ? chartW / (values.length - 1) : chartW;
+      const points = values.map((value, index) => {
+        const x = pad.left + xStep * index;
+        const y = pad.top + chartH - (Math.max(0, Math.min(100, value)) / 100) * chartH;
+        return { x, y };
+      });
+
+      const fill = ctx.createLinearGradient(0, pad.top, 0, pad.top + chartH);
+      fill.addColorStop(0, 'rgba(255,255,255,0.23)');
+      fill.addColorStop(1, 'rgba(255,255,255,0.01)');
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, pad.top + chartH);
+      points.forEach((pt) => ctx.lineTo(pt.x, pt.y));
+      ctx.lineTo(points[points.length - 1].x, pad.top + chartH);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      points.forEach((pt, index) => {
+        if (index === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.stroke();
+
+      const last = points[points.length - 1];
+      ctx.beginPath();
+      ctx.arc(last.x, last.y, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      const labelStep = Math.max(1, Math.ceil(labels.length / 6));
+      ctx.fillStyle = '#9d9d9d';
+      ctx.font = '11px Poppins, sans-serif';
+      ctx.textAlign = 'center';
+      for (let i = 0; i < labels.length; i += labelStep) {
+        const x = pad.left + xStep * i;
+        ctx.fillText(labels[i], x, height - 10);
+      }
+
+      const finalX = pad.left + xStep * (labels.length - 1);
+      ctx.fillText(labels[labels.length - 1], finalX, height - 10);
+    }
+
+    function drawPieChart(canvas, completed, missed) {
+      const dpr = window.devicePixelRatio || 1;
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      const total = completed + missed;
+      const cx = width / 2;
+      const cy = height / 2 - 4;
+      const radius = Math.min(width, height) * 0.28;
+
+      if (radius <= 0) return;
+
+      if (total === 0) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#1a1a1a';
+        ctx.fill();
+        ctx.strokeStyle = '#303030';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#9b9b9b';
+        ctx.font = '12px Poppins, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('No data yet', cx, cy + 4);
+        return;
+      }
+
+      const completeAngle = (completed / total) * Math.PI * 2;
+      const start = -Math.PI / 2;
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, radius, start, start + completeAngle);
+      ctx.closePath();
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, radius, start + completeAngle, start + Math.PI * 2);
+      ctx.closePath();
+      ctx.fillStyle = '#2b2b2b';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 0.56, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f0f0f';
+      ctx.fill();
+
+      const pct = Math.round((completed / total) * 100);
+      ctx.fillStyle = '#f2f2f2';
+      ctx.font = '700 22px Poppins, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${pct}%`, cx, cy + 7);
+
+      const legendY = height - 24;
+      drawLegendItem(ctx, cx - 90, legendY, '#ffffff', `Done ${completed}`);
+      drawLegendItem(ctx, cx + 8, legendY, '#2b2b2b', `Missed ${missed}`);
+    }
+
+    function drawLegendItem(ctx, x, y, color, label) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y - 8, 12, 12);
+      ctx.strokeStyle = '#555555';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y - 8, 12, 12);
+
+      ctx.fillStyle = '#bbbbbb';
+      ctx.font = '12px Poppins, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(label, x + 18, y + 2);
+    }
+
+    function debounce(fn, delay) {
+      let timer;
+      return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), delay);
+      };
+    }
+  </script>
+</body>
+</html>
