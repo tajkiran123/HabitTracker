@@ -137,6 +137,26 @@
       display: none !important;
     }
 
+    .install-dock {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 110;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .install-dock button {
+      width: min(520px, 100%);
+      background: #ffffff;
+      color: #050505;
+      border-color: #ffffff;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+      pointer-events: auto;
+    }
+
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--line);
@@ -231,6 +251,247 @@
       padding: 20px;
       color: var(--muted);
       font-size: 0.95rem;
+    }
+
+    .auth-badge {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      color: var(--muted);
+      cursor: pointer;
+      z-index: 100;
+      transition: all 0.2s ease;
+    }
+
+    .auth-badge:hover {
+      border-color: #4a4a4a;
+      color: var(--accent);
+    }
+
+    .auth-badge.logged-in {
+      color: #4ade80;
+      border-color: #2d6a2d;
+    }
+
+    .sync-indicator {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+      animation: pulse 2s infinite;
+    }
+
+    .sync-indicator.syncing {
+      background: #fbbf24;
+      animation: pulse 0.6s infinite;
+    }
+
+    .sync-indicator.synced {
+      background: #4ade80;
+      animation: none;
+    }
+
+    .sync-indicator.error {
+      background: #ff6f6f;
+      animation: none;
+    }
+
+    .sync-indicator.offline {
+      background: #9ca3af;
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 200;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.8);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal.is-active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-content {
+      background: linear-gradient(180deg, #141414, #0a0a0a);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 28px;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-header {
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .modal-header h2 {
+      font-size: 1.6rem;
+      margin-bottom: 8px;
+    }
+
+    .modal-header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.8rem;
+      cursor: pointer;
+      padding: 0;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      color: var(--accent);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      color: #e0e0e0;
+      font-weight: 500;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #3a3a3a;
+      background: #0a0a0a;
+      color: var(--text);
+      border-radius: 10px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus {
+      border-color: #666666;
+    }
+
+    .form-error {
+      color: var(--danger);
+      font-size: 0.85rem;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .form-error.is-active {
+      display: block;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .modal-buttons button {
+      flex: 1;
+    }
+
+    .tab-buttons {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 8px 8px 0 0;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      border-color: var(--line);
+      border-bottom: 1px solid transparent;
+      background: #0a0a0a;
+      color: var(--accent);
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 10px;
+    }
+
+    .loading.is-active {
+      display: block;
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #2a2a2a;
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
 
     .note {
@@ -383,9 +644,18 @@
         font-size: 0.75rem;
       }
     }
+
+    @media (min-width: 769px) {
+      .install-dock {
+        left: auto;
+        right: 12px;
+        width: 300px;
+      }
+    }
   </style>
 </head>
 <body>
+
   <section class="hero">
     <div>
       <h1>HabitTracker</h1>
@@ -401,7 +671,7 @@
         <button id="calenderBtn" type="button" aria-expanded="false">Calender</button>
         <button id="widgetBtn" class="secondary-btn" type="button" aria-expanded="false">Widget</button>
         <button id="clearDataBtn" class="secondary-btn" type="button">Delete All Data</button>
-        <button id="installBtn" class="secondary-btn is-hidden" type="button">Install App</button>
+        <button id="installBtn" data-install-btn class="secondary-btn is-hidden" type="button">Install App</button>
       </div>
 
       <div class="table-wrap">
@@ -413,7 +683,7 @@
         </table>
       </div>
 
-      <p class="note">Data is stored only on this device/browser. Only today's column can be marked. Use "Delete All Data" to wipe all consistency data. To install as an app, open using localhost/https.</p>
+      <p class="note">Data is stored locally in your browser. Only today's column can be marked. Use "Delete All Data" to wipe all data.</p>
 
       <section id="widgetPanel" class="widget-panel is-hidden">
         <h3 class="chart-title">
@@ -470,14 +740,20 @@
           <canvas id="consistencyChart" class="chart-canvas"></canvas>
         </div>
       </section>
+
     </section>
   </main>
+
+  <div class="install-dock">
+    <button id="installBtnBottom" data-install-btn class="is-hidden" type="button">Install on Phone (Widget Mode)</button>
+  </div>
 
   <script>
     const STORAGE_KEY = 'habit_tracker_v1';
     const APP_INSTALLED_KEY = 'habit_tracker_app_installed';
     const DAYS_TO_SHOW = 7;
 
+    // Tracker elements
     const habitInput = document.getElementById('habitInput');
     const addHabitBtn = document.getElementById('addHabitBtn');
     const calenderBtn = document.getElementById('calenderBtn');
@@ -486,7 +762,7 @@
     const laptopWidgetBtn = document.getElementById('laptopWidgetBtn');
     const widgetPanel = document.getElementById('widgetPanel');
     const clearDataBtn = document.getElementById('clearDataBtn');
-    const installBtn = document.getElementById('installBtn');
+    const installBtns = document.querySelectorAll('[data-install-btn]');
     const calendarSection = document.getElementById('calendarSection');
     const tableHeadRow = document.getElementById('tableHeadRow');
     const tableBody = document.getElementById('tableBody');
@@ -506,8 +782,14 @@
     const TODAY_ISO = toLocalIso(new Date());
     let deferredPrompt = null;
 
-    render();
-    initAppShell();
+    // App state
+    window.syncState = state;
+
+    // Initialize app
+    async function initApp() {
+      render();
+      initAppShell();
+    }
 
     addHabitBtn.addEventListener('click', addHabit);
     calenderBtn.addEventListener('click', toggleCalenderView);
@@ -515,11 +797,20 @@
     mobileWidgetBtn.addEventListener('click', showMobileWidgetGuide);
     laptopWidgetBtn.addEventListener('click', openLaptopWidget);
     clearDataBtn.addEventListener('click', clearAllData);
-    installBtn.addEventListener('click', installApp);
+    installBtns.forEach((btn) => btn.addEventListener('click', installApp));
     habitInput.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') addHabit();
     });
     window.addEventListener('resize', debounce(renderCharts, 150));
+
+    // Initialize app when ready
+    initApp();
+
+    function setInstallButtonsHidden(hidden) {
+      installBtns.forEach((btn) => {
+        btn.classList.toggle('is-hidden', hidden);
+      });
+    }
 
     function loadState() {
       try {
@@ -535,6 +826,7 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      window.syncState = state;
     }
 
     async function clearAllData() {
@@ -562,9 +854,7 @@
         window.navigator.standalone === true;
       const installedFlag = localStorage.getItem(APP_INSTALLED_KEY) === '1';
 
-      if (isStandalone || installedFlag) {
-        installBtn.classList.add('is-hidden');
-      }
+      setInstallButtonsHidden(isStandalone || installedFlag);
 
       if ('serviceWorker' in navigator && window.isSecureContext) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -573,23 +863,27 @@
       window.addEventListener('beforeinstallprompt', (event) => {
         if (isStandalone || localStorage.getItem(APP_INSTALLED_KEY) === '1') {
           event.preventDefault();
-          installBtn.classList.add('is-hidden');
+          setInstallButtonsHidden(true);
           return;
         }
         event.preventDefault();
         deferredPrompt = event;
-        installBtn.classList.remove('is-hidden');
+        setInstallButtonsHidden(false);
       });
 
       window.addEventListener('appinstalled', () => {
         localStorage.setItem(APP_INSTALLED_KEY, '1');
         deferredPrompt = null;
-        installBtn.classList.add('is-hidden');
+        setInstallButtonsHidden(true);
       });
     }
 
     async function installApp() {
-      if (!deferredPrompt) return;
+      if (!deferredPrompt) {
+        showManualInstallGuide();
+        return;
+      }
+
       deferredPrompt.prompt();
       try {
         const choice = await deferredPrompt.userChoice;
@@ -598,8 +892,40 @@
         }
       } finally {
         deferredPrompt = null;
-        installBtn.classList.add('is-hidden');
+        setInstallButtonsHidden(true);
       }
+    }
+
+    function showManualInstallGuide() {
+      const isiOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+      const isAndroid = /android/i.test(window.navigator.userAgent);
+
+      if (isiOS) {
+        alert(
+          'Install on iPhone/iPad:\n' +
+          '1) Open in Safari.\n' +
+          '2) Tap Share.\n' +
+          '3) Tap Add to Home Screen.\n' +
+          '4) Launch from Home Screen for standalone app mode.'
+        );
+        return;
+      }
+
+      if (isAndroid) {
+        alert(
+          'Install on Android Chrome:\n' +
+          '1) Tap the browser menu (3 dots).\n' +
+          '2) Tap Install app / Add to Home screen.\n' +
+          '3) Open the app from your home screen for standalone mode.\n' +
+          '4) Long-press app icon > Widgets (if supported by your launcher).'
+        );
+        return;
+      }
+
+      alert(
+        'Install this app from your browser menu using "Install app" or "Add to Home screen". ' +
+        'Open it from home/desktop for standalone mode.'
+      );
     }
 
     function getDateRange(days) {

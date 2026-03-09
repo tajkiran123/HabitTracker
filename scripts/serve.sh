@@ -1,0 +1,32 @@
+#!/bin/bash
+# HabitTracker - Local Testing Server
+
+# This script helps you test HabitTracker locally without deploying
+
+echo "🚀 HabitTracker Local Server"
+echo "════════════════════════════"
+echo ""
+echo "Choose your setup:"
+echo ""
+echo "1) Python 3 (Recommended)"
+echo "   python -m http.server 8000"
+echo ""
+echo "2) Node.js http-server"
+echo "   npx http-server -p 8000"
+echo ""
+echo "3) Ruby"
+echo "   ruby -run -ehttpd . -p8000"
+echo ""
+echo "════════════════════════════"
+echo ""
+echo "Then open:"
+echo "  http://localhost:8000"
+echo ""
+echo "⚠️  Note: Firebase requires HTTPS or localhost"
+echo "   Local testing works fine with http://localhost:8000"
+echo ""
+echo "📱 Multi-Device Testing:"
+echo "  Get your computer's IP: ipconfig getifaddr en0 (Mac) or ipconfig (Windows)"
+echo "  On other device: http://<your-ip>:8000"
+echo ""
+echo "Press Ctrl+C to stop the server"
